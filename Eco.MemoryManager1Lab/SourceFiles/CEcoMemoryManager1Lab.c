@@ -36,7 +36,7 @@ typedef struct MemorySegment {
     uint8_t padding[3];          /* Выравнивание */
 } MemorySegment;
 
-/* Двунаправленный список сегментов для лучшего управления */
+/* Двунаправленный список сегментов */
 typedef struct SegmentNode {
     MemorySegment segment;
     struct SegmentNode* next;

@@ -16,8 +16,6 @@
  * </автор>
  *
  */
-
-/* Eco OS */
 #include "IEcoSystem1.h"
 #include "IdEcoMemoryManager1.h"
 #include "IdEcoMemoryManager1Lab.h"
@@ -67,7 +65,7 @@ static void test_first_fit_principle(IEcoMemoryAllocator1* pIMem, IEcoVBIOS1Vide
                                "=== TEST 1: First Fit Principle ===", 34);
     pIVideo->pVTbl->WriteString(pIVideo, 0, 0, 0, line++, CHARACTER_ATTRIBUTE_FORE_COLOR_WHITTE, 
                                "Algorithm: first suitable block", 31);
-    line++; /* пустая строка */
+    line++;
     
     /* Шаг 1: Создаем фрагментированную память */
     pIVideo->pVTbl->WriteString(pIVideo, 0, 0, 0, line++, CHARACTER_ATTRIBUTE_FORE_COLOR_CYAN, 
@@ -108,10 +106,10 @@ static void test_first_fit_principle(IEcoMemoryAllocator1* pIMem, IEcoVBIOS1Vide
     pIVideo->pVTbl->WriteString(pIVideo, 0, 0, 0, line++, CHARACTER_ATTRIBUTE_FORE_COLOR_GREEN, 
                                "   All blocks freed", 19);
     
-    line++; /* отступ */
+    line++;
 }
 
-/* Тест 2: Проблема внешней фрагментации в First Fit */
+/* Тест 2: Проблема фрагментации в First Fit */
 static void test_fragmentation_problem(IEcoMemoryAllocator1* pIMem, IEcoVBIOS1Video* pIVideo) {
     void* small_blocks[8];
     uint32_t i;
@@ -120,7 +118,7 @@ static void test_fragmentation_problem(IEcoMemoryAllocator1* pIMem, IEcoVBIOS1Vi
     pIVideo->pVTbl->WriteString(pIVideo, 0, 0, 0, line++, CHARACTER_ATTRIBUTE_FORE_COLOR_YELLOW, 
                                "=== TEST 2: Fragmentation Problem ===", 37);
     pIVideo->pVTbl->WriteString(pIVideo, 0, 0, 0, line++, CHARACTER_ATTRIBUTE_FORE_COLOR_WHITTE, 
-                               "Drawback: external fragmentation", 32);
+                               "Drawback: fragmentation", 32);
     line++;
     
     /* Создаем много маленьких блоков */
@@ -174,7 +172,7 @@ static void test_merge_adjacent_blocks(IEcoMemoryAllocator1* pIMem, IEcoVBIOS1Vi
     pIVideo->pVTbl->WriteString(pIVideo, 0, 0, 0, line++, CHARACTER_ATTRIBUTE_FORE_COLOR_YELLOW, 
                                "=== TEST 3: Block Merging ===", 27);
     pIVideo->pVTbl->WriteString(pIVideo, 0, 0, 0, line++, CHARACTER_ATTRIBUTE_FORE_COLOR_WHITTE, 
-                               "Important algorithm optimization", 30);
+                               "Important algorithm optimization", 32);
     line++;
     
     /* Создаем соседние блоки */
@@ -268,13 +266,13 @@ int16_t EcoMain(IEcoUnknown* pIUnk) {
     /* 4. Инициализация памяти */
     pIMemMgr->pVTbl->Init(pIMemMgr, &__heap_start__, 0x080000);
 
-    /* 5. Получение аллокатора (необязательно для теста вывода) */
+    /* 5. Получение аллокатора */
     pIMemMgr->pVTbl->QueryInterface(pIMemMgr, &IID_IEcoMemoryAllocator1, (void**)&pIMem);
     
     /* 6. Получение VFB */
     result = pIBus->pVTbl->QueryComponent(pIBus, &CID_EcoVFB1, 0, &IID_IEcoVFB1, (void**) &pIVFB);
     if (result != 0 || pIVFB == 0) {
-        print_at(0, 0, "ERROR: Cannot get VFB!", 0x0F); // Не сработает, но пусть будет
+        print_at(0, 0, "ERROR: Cannot get VFB!", 0x0F);
         goto Release;
     }
 
@@ -302,21 +300,17 @@ int16_t EcoMain(IEcoUnknown* pIUnk) {
     /* 10. Сохраняем глобальные указатели */
     g_pIVFB = pIVFB;
     g_pIVideo = pIVideo;
-
-    
     
     /* Запускаем тесты */
     test_first_fit_principle(pIMem, pIVideo);
     test_fragmentation_problem(pIMem, pIVideo);
     test_merge_adjacent_blocks(pIMem, pIVideo);
 
-    /* Бесконечный цикл */
     while(1) {
         asm volatile ("NOP\n\t" ::: "memory");
     }
 
 Release:
-    /* ВНИМАНИЕ: Порядок освобождения важен! */
     if (pIVideo != 0) {
         pIVideo->pVTbl->Release(pIVideo);
     }
